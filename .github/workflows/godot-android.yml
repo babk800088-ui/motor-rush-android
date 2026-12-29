@@ -1,5 +1,9 @@
 name: Build Motor Rush 3D Android
 
+concurrency:
+  group: godot-android-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [ "main" ]

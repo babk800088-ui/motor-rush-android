@@ -2,6 +2,8 @@ name: Build Motor Rush 3D Release APK
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 
 permissions:
   contents: read

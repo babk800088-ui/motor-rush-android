@@ -298,7 +298,7 @@ func _spawn_car() -> void:
 func _process(delta: float) -> void:
 	if not running:
 		return
-	var dt := min(delta, 0.04)
+	var dt: float = minf(delta, 0.04)
 	elapsed += dt
 	var boosting := boost_left > 0
 	boost_left = max(0.0, boost_left - dt)
@@ -306,7 +306,7 @@ func _process(delta: float) -> void:
 	distance += speed * dt
 	score = int(distance * 1.6) + coins * 25
 	bike.position.x = lerp(bike.position.x, target_x, min(1.0, dt * 8.5))
-	var wanted_lean := clamp((target_x - bike.position.x) * -0.15, -0.34, 0.34)
+	var wanted_lean: float = clampf((target_x - bike.position.x) * -0.15, -0.34, 0.34)
 	lean = lerp(lean, wanted_lean, dt * 6.0)
 	bike.rotation.z = lean
 	bike.position.y = 0.15 + (0.045 if boosting else 0.0) + sin(elapsed * 13.0) * 0.018

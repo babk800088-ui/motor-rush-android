@@ -38,14 +38,60 @@ var elapsed := 0.0
 var camera_yaw := 0.0
 var camera_pitch := 0.24
 var camera_dragging := false
+var engine_player: AudioStreamPlayer
+var engine_stream: AudioStreamGenerator
+var engine_phase := 0.0
+var engine_level := 0.0
+var crash_sound_left := 0.0
 
 func _ready() -> void:
 	rng.randomize()
 	_make_world()
+	_make_engine_audio()
 	_make_bike()
 	_make_camera()
 	_make_ui()
 	_set_menu()
+
+func _make_engine_audio() -> void:
+	engine_stream = AudioStreamGenerator.new()
+	engine_stream.mix_rate = 22050.0
+	engine_stream.buffer_length = 0.18
+	engine_player = AudioStreamPlayer.new()
+	engine_player.stream = engine_stream
+	engine_player.volume_db = -8.0
+	add_child(engine_player)
+	engine_player.play()
+
+func _update_engine_audio(delta: float) -> void:
+	if engine_player == null or not engine_player.playing:
+		return
+	var playback := engine_player.get_stream_playback() as AudioStreamGeneratorPlayback
+	if playback == null:
+		return
+	var frames: int = mini(playback.get_frames_available(), 1024)
+	if frames <= 0:
+		return
+	var sample_rate := engine_stream.mix_rate
+	var target_level := 0.62 if running else 0.12
+	engine_level = move_toward(engine_level, target_level, delta * 1.8)
+	var rpm_pitch := 38.0 + (speed * 7.0 if running else 8.0)
+	if boost_left > 0.0 and running:
+		rpm_pitch *= 1.22
+	var buffer := PackedVector2Array()
+	buffer.resize(frames)
+	for i in range(frames):
+		var phase_step := TAU * rpm_pitch / sample_rate
+		engine_phase = fmod(engine_phase + phase_step, TAU)
+		var pulse := sin(engine_phase) * 0.42 + sin(engine_phase * 2.0) * 0.19 + sin(engine_phase * 3.0) * 0.09 + sin(engine_phase * 5.0) * 0.035
+		var grit := rng.randf_range(-0.035, 0.035) * (0.25 + engine_level)
+		var impact := 0.0
+		if crash_sound_left > 0.0:
+			impact = rng.randf_range(-0.8, 0.8) * minf(crash_sound_left * 3.5, 1.0)
+			crash_sound_left = maxf(0.0, crash_sound_left - 1.0 / sample_rate)
+		var sample := clampf((pulse + grit + impact) * engine_level, -0.9, 0.9)
+		buffer[i] = Vector2(sample, sample * 0.96)
+	playback.push_buffer(buffer)
 
 func _mat(color: Color, rough := 0.8, metal := 0.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -106,6 +152,11 @@ func _make_world() -> void:
 		for x in [-1.8, 1.8]:
 			for z in [-5.0, -15.0, -25.0]:
 				_box(seg, Vector3(0.12, 0.035, 4.0), Vector3(x, 0.06, z), Color(0.82, 0.84, 0.86))
+		# Lightweight roadside rails and reflective posts.
+		for side in [-1.0, 1.0]:
+			_box(seg, Vector3(0.22, 0.48, SEGMENT_LENGTH), Vector3(side * 7.15, 0.35, -SEGMENT_LENGTH / 2), Color(0.34, 0.37, 0.4))
+			for z in [-3.0, -9.0, -15.0, -21.0, -27.0]:
+				_box(seg, Vector3(0.3, 0.65, 0.22), Vector3(side * 7.15, 0.7, z), Color(0.95, 0.48, 0.08))
 		road_segments.append(seg)
 	for i in range(18):
 		_make_tree(Vector3(rng.randf_range(-24, -10), 0, rng.randf_range(-170, 15)))
@@ -306,15 +357,19 @@ func _spawn_car() -> void:
 	var body_color: Color = colors[rng.randi_range(0, colors.size() - 1)]
 	_box(car, Vector3(1.75, 0.75, 3.2), Vector3(0, 0.85, 0), body_color)
 	_box(car, Vector3(1.42, 0.55, 1.45), Vector3(0, 1.48, -0.15), Color(0.12, 0.2, 0.27))
+	_box(car, Vector3(1.12, 0.38, 0.08), Vector3(0, 1.5, 0.63), Color(0.28, 0.48, 0.58))
 	for x in [-0.62, 0.62]:
+		_box(car, Vector3(0.22, 0.14, 0.08), Vector3(x, 1.02, 1.62), Color(1.0, 0.88, 0.55))
+		_box(car, Vector3(0.22, 0.13, 0.08), Vector3(x, 0.95, -1.62), Color(0.9, 0.035, 0.025))
 		for z in [-1.0, 1.0]:
 			_cylinder(car, 0.32, 0.2, Vector3(x, 0.42, z), Color(0.025, 0.025, 0.03), PI / 2)
 	traffic.append(car)
 
 func _process(delta: float) -> void:
+	var dt: float = minf(delta, 0.04)
+	_update_engine_audio(dt)
 	if not running:
 		return
-	var dt: float = minf(delta, 0.04)
 	elapsed += dt
 	var boosting := boost_left > 0
 	boost_left = max(0.0, boost_left - dt)
@@ -358,6 +413,7 @@ func _update_hud() -> void:
 	speed_label.text = "سرعت  %d km/h" % int(speed * 3.6)
 
 func _crash() -> void:
+	crash_sound_left = 0.28
 	running = false
 	crashed = true
 	best = max(best, score)

@@ -224,6 +224,15 @@ func _set_menu() -> void:
 	start_button.visible = true
 	_set_play_controls(false)
 
+func _start_or_resume() -> void:
+	if not crashed and not running and start_button.text == "ادامه مسابقه":
+		running = true
+		message_label.text = ""
+		start_button.visible = false
+		_set_play_controls(true)
+	else:
+		_start()
+
 func _start() -> void:
 	for car in traffic:
 		car.queue_free()

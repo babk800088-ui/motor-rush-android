@@ -69,7 +69,7 @@ func _cylinder(parent: Node3D, radius: float, height: float, pos: Vector3, color
 	mesh.top_radius = radius
 	mesh.bottom_radius = radius
 	mesh.height = height
-	mesh.radial_segments = 16
+	mesh.radial_segments = 12
 	var item := MeshInstance3D.new()
 	item.mesh = mesh
 	item.position = pos
@@ -81,8 +81,8 @@ func _cylinder(parent: Node3D, radius: float, height: float, pos: Vector3, color
 func _make_world() -> void:
 	var world := WorldEnvironment.new()
 	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
-	env.sky = Sky.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.35, 0.62, 0.82)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.72, 0.78, 0.86)
 	env.ambient_light_energy = 0.8
@@ -92,7 +92,7 @@ func _make_world() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -28, 0)
 	sun.light_energy = 1.35
-	sun.shadow_enabled = true
+	sun.shadow_enabled = false
 	add_child(sun)
 	var ground := _box(self, Vector3(180, 0.5, 230), Vector3(0, -0.55, -78), Color(0.19, 0.38, 0.16))
 	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -107,7 +107,7 @@ func _make_world() -> void:
 			for z in [-5.0, -15.0, -25.0]:
 				_box(seg, Vector3(0.12, 0.035, 4.0), Vector3(x, 0.06, z), Color(0.82, 0.84, 0.86))
 		road_segments.append(seg)
-	for i in range(34):
+	for i in range(18):
 		_make_tree(Vector3(rng.randf_range(-24, -10), 0, rng.randf_range(-170, 15)))
 		_make_tree(Vector3(rng.randf_range(10, 24), 0, rng.randf_range(-170, 15)))
 

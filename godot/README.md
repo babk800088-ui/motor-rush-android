@@ -10,3 +10,6 @@
 
 ## خروجی
 پروژه با Godot 4.4.1 و رندرر GL Compatibility طراحی شده است. خروجی Android از preset با نام Android ساخته می‌شود.
+
+
+این شاخه بازسازی سه‌بعدی است؛ خروجی Android در GitHub Actions ساخته می‌شود.

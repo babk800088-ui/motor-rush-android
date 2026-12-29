@@ -128,6 +128,18 @@ func _make_bike() -> void:
 	bike = Node3D.new()
 	bike.position = Vector3(0, 0.15, 2.0)
 	add_child(bike)
+	var model_scene := load("res://forest_rider.glb") as PackedScene
+	if model_scene != null:
+		var model := model_scene.instantiate() as Node3D
+		if model != null:
+			# The imported model is centered at its origin; rotate its long axis
+			# onto the road and lift its wheels onto the road surface.
+			model.rotation.y = PI / 2.0
+			model.position.y = 0.74
+			model.scale = Vector3.ONE
+			bike.add_child(model)
+			return
+	push_warning("forest_rider.glb could not be loaded; using the fallback bike.")
 	var frame := Node3D.new()
 	bike.add_child(frame)
 	var tire := _mat(Color(0.025, 0.03, 0.04), 0.9)

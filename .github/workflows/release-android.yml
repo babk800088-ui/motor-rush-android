@@ -43,6 +43,7 @@ jobs:
           test -n "$ANDROID_KEYSTORE_BASE64"
           mkdir -p "$HOME/.config/godot" "$HOME/.android" build
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/motor-rush-release.jks"
+          keytool -keypasswd -alias "${{ secrets.ANDROID_KEY_ALIAS }}" -keystore "$RUNNER_TEMP/motor-rush-release.jks" -storepass "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" -keypass "${{ secrets.ANDROID_KEY_PASSWORD }}" -new "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
           cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
           [resource]

@@ -22,7 +22,7 @@ var boost_button: Button
 var pause_button: Button
 var lane := 1
 var target_x := 0.0
-var speed := 28.0
+var speed := 12.0
 var boost_left := 0.0
 var distance := 0.0
 var score := 0
@@ -134,7 +134,7 @@ func _make_bike() -> void:
 		if model != null:
 			# The imported model is centered at its origin; rotate its long axis
 			# onto the road and lift its wheels onto the road surface.
-			model.rotation.y = PI / 2.0
+			model.rotation.y = -PI / 2.0
 			model.position.y = 0.74
 			model.scale = Vector3.ONE
 			bike.add_child(model)
@@ -167,9 +167,9 @@ func _make_bike() -> void:
 
 func _make_camera() -> void:
 	camera = Camera3D.new()
-	camera.position = Vector3(0, 6.5, 10.5)
+	camera.position = Vector3(0, 4.8, 8.5)
 	camera.rotation_degrees = Vector3(-17, 0, 0)
-	camera.fov = 72
+	camera.fov = 62
 	add_child(camera)
 	camera.current = true
 
@@ -253,7 +253,7 @@ func _start() -> void:
 	target_x = 0
 	bike.position = Vector3(0, 0.15, 2)
 	bike.rotation = Vector3.ZERO
-	speed = 28
+	speed = 12
 	boost_left = 0
 	distance = 0
 	score = 0
@@ -314,7 +314,7 @@ func _process(delta: float) -> void:
 	elapsed += dt
 	var boosting := boost_left > 0
 	boost_left = max(0.0, boost_left - dt)
-	speed = move_toward(speed, 38.0 if boosting else 28.0 + min(elapsed * 0.32, 17.0), dt * 13.0)
+	speed = move_toward(speed, 20.0 if boosting else 12.0 + min(elapsed * 0.12, 5.0), dt * 4.0)
 	distance += speed * dt
 	score = int(distance * 1.6) + coins * 25
 	bike.position.x = lerp(bike.position.x, target_x, min(1.0, dt * 8.5))
@@ -323,7 +323,7 @@ func _process(delta: float) -> void:
 	bike.rotation.z = lean
 	bike.position.y = 0.15 + (0.045 if boosting else 0.0) + sin(elapsed * 13.0) * 0.018
 	camera.position.x = lerp(camera.position.x, bike.position.x * 0.25, dt * 2.0)
-	camera.look_at(Vector3(bike.position.x * 0.25, 1.0, -18), Vector3.UP)
+	camera.look_at(Vector3(bike.position.x * 0.25, 0.9, -14), Vector3.UP)
 	for seg in road_segments:
 		seg.position.z += speed * dt
 		if seg.position.z > 30:

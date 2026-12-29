@@ -58,12 +58,10 @@ jobs:
           GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/motor-rush-release.jks
           GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.ANDROID_KEY_ALIAS }}
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          GODOT_ANDROID_KEYSTORE_RELEASE_USER_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           test -s "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
           test -n "$GODOT_ANDROID_KEYSTORE_RELEASE_USER"
           test -n "$GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD"
-          test -n "$GODOT_ANDROID_KEYSTORE_RELEASE_USER_PASSWORD"
           godot --headless --verbose --path godot --export-release "Android" ../build/MotorRush-3D-release.apk
           test -s build/MotorRush-3D-release.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs build/MotorRush-3D-release.apk

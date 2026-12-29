@@ -41,7 +41,7 @@ jobs:
         run: |
           mkdir -p "$HOME/.config/godot" "$HOME/.android" build
           keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
@@ -55,7 +55,7 @@ jobs:
       - name: Export Android APK
         run: |
           mkdir -p build
-          godot --headless --verbose --path godot --export-debug "Android" build/MotorRush-3D-debug.apk
+          godot --headless --verbose --editor --path godot --quit --export-debug "Android" build/MotorRush-3D-debug.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

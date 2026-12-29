@@ -35,6 +35,9 @@ var scenery_timer := 0.0
 var steering := 0.0
 var lean := 0.0
 var elapsed := 0.0
+var camera_yaw := 0.0
+var camera_pitch := 0.24
+var camera_dragging := false
 
 func _ready() -> void:
 	rng.randomize()
@@ -172,6 +175,7 @@ func _make_camera() -> void:
 	camera.fov = 62
 	add_child(camera)
 	camera.current = true
+	_update_orbit_camera()
 
 func _make_ui() -> void:
 	ui = CanvasLayer.new()
@@ -322,8 +326,7 @@ func _process(delta: float) -> void:
 	lean = lerp(lean, wanted_lean, dt * 6.0)
 	bike.rotation.z = lean
 	bike.position.y = 0.15 + (0.045 if boosting else 0.0) + sin(elapsed * 13.0) * 0.018
-	camera.position.x = lerp(camera.position.x, bike.position.x * 0.25, dt * 2.0)
-	camera.look_at(Vector3(bike.position.x * 0.25, 0.9, -14), Vector3.UP)
+	_update_orbit_camera()
 	for seg in road_segments:
 		seg.position.z += speed * dt
 		if seg.position.z > 30:
@@ -363,7 +366,38 @@ func _crash() -> void:
 	start_button.visible = true
 	_set_play_controls(false)
 
+func _update_orbit_camera() -> void:
+	if camera == null or bike == null:
+		return
+	var radius := 8.5
+	var horizontal := cos(camera_pitch) * radius
+	var offset := Vector3(sin(camera_yaw) * horizontal, sin(camera_pitch) * radius + 1.1, cos(camera_yaw) * horizontal)
+	camera.global_position = bike.global_position + offset
+	camera.look_at(bike.global_position + Vector3(0, 0.9, 0), Vector3.UP)
+
 func _unhandled_input(event: InputEvent) -> void:
+	var viewport_size := get_viewport().get_visible_rect().size
+	if event is InputEventScreenTouch:
+		var touch := event as InputEventScreenTouch
+		if touch.pressed:
+			camera_dragging = touch.position.y < viewport_size.y - 150.0 and not (touch.position.x > viewport_size.x - 125.0 and touch.position.y < 105.0)
+		else:
+			camera_dragging = false
+	elif event is InputEventScreenDrag and camera_dragging:
+		var drag := event as InputEventScreenDrag
+		camera_yaw -= drag.relative.x * 0.008
+		camera_pitch = clampf(camera_pitch + drag.relative.y * 0.006, -0.18, 1.05)
+		_update_orbit_camera()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			camera_dragging = event.position.y < viewport_size.y - 150.0 and not (event.position.x > viewport_size.x - 125.0 and event.position.y < 105.0)
+		else:
+			camera_dragging = false
+	elif event is InputEventMouseMotion and camera_dragging and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		camera_yaw -= event.relative.x * 0.008
+		camera_pitch = clampf(camera_pitch + event.relative.y * 0.006, -0.18, 1.05)
+		_update_orbit_camera()
+
 	if not running:
 		return
 	if event.is_action_pressed("ui_left"):
